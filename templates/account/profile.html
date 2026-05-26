@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+
+{% block title %}Profilim — LuxStore{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row g-4">
+
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm text-center p-4">
+                {% if user.avatar %}
+                <img src="{{ user.avatar.url }}" class="rounded-circle mb-3" width="90" height="90" style="object-fit:cover;">
+                {% else %}
+                <div class="bg-dark text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
+                     style="width:90px;height:90px;font-size:2rem;">
+                    {{ user.email|first|upper }}
+                </div>
+                {% endif %}
+                <h6 class="fw-bold mb-0">{{ user.get_full_name|default:user.username }}</h6>
+                <small class="text-muted">{{ user.email }}</small>
+            </div>
+
+            <div class="list-group mt-3 border-0 shadow-sm">
+                <a href="{% url 'users:profile' %}" class="list-group-item list-group-item-action active">
+                    <i class="bi bi-person me-2"></i>Profil
+                </a>
+                <a href="{% url 'orders:history' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-box-seam me-2"></i>Buyurtmalarim
+                </a>
+                <a href="{% url 'cart:wishlist' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-heart me-2"></i>Sevimlilarim
+                    {% if wishlist_count > 0 %}
+                    <span class="badge bg-danger rounded-pill float-end">{{ wishlist_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'users:profile_edit' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-pencil me-2"></i>Tahrirlash
+                </a>
+                <a href="{% url 'users:password_change' %}" class="list-group-item list-group-item-action">
+                    <i class="bi bi-shield-lock me-2"></i>Parol o'zgartirish
+                </a>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="col-md-9">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="fw-bold mb-0">Shaxsiy ma'lumotlar</h5>
+                        <a href="{% url 'users:profile_edit' %}" class="btn btn-outline-dark btn-sm">
+                            <i class="bi bi-pencil me-1"></i>Tahrirlash
+                        </a>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label class="text-muted small">Foydalanuvchi nomi</label>
+                            <p class="fw-semibold">{{ user.username }}</p>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="text-muted small">Email</label>
+                            <p class="fw-semibold">{{ user.email }}</p>
+                        </div>
+                        {% if user.phone %}
+                        <div class="col-sm-6">
+                            <label class="text-muted small">Telefon</label>
+                            <p class="fw-semibold">{{ user.phone }}</p>
+                        </div>
+                        {% endif %}
+                        {% if user.date_of_birth %}
+                        <div class="col-sm-6">
+                            <label class="text-muted small">Tug'ilgan sana</label>
+                            <p class="fw-semibold">{{ user.date_of_birth }}</p>
+                        </div>
+                        {% endif %}
+                        {% if user.bio %}
+                        <div class="col-12">
+                            <label class="text-muted small">Bio</label>
+                            <p class="fw-semibold">{{ user.bio }}</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Addresses -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3">Manzillarim</h5>
+                    {% with addresses=user.addresses.all %}
+                    {% if addresses %}
+                    <div class="row g-3">
+                        {% for addr in addresses %}
+                        <div class="col-sm-6">
+                            <div class="border rounded p-3 h-100 position-relative">
+                                {% if addr.is_default %}
+                                <span class="badge bg-dark position-absolute top-0 end-0 m-2">Asosiy</span>
+                                {% endif %}
+                                <p class="fw-semibold mb-1">{{ addr.full_name }}</p>
+                                <p class="text-muted small mb-0">{{ addr.street }}</p>
+                                <p class="text-muted small mb-0">{{ addr.city }}, {{ addr.state }} {{ addr.postal_code }}</p>
+                                <p class="text-muted small">{{ addr.country }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">Hali manzil qo'shilmagan.</p>
+                    {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

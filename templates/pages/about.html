@@ -1,0 +1,343 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Biz haqimizda — LuxStore{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero-about {
+    background: #0a0a0a;
+    color: #fff;
+    padding: 7rem 0 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-about::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #111 0%, #2a2a2a 100%);
+    opacity: .9;
+  }
+  .hero-about .container { position: relative; z-index: 1; }
+
+  .stat-card {
+    border: 1px solid #e5e5e5;
+    border-radius: 14px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: box-shadow .2s, transform .2s;
+  }
+  .stat-card:hover {
+    box-shadow: 0 6px 24px rgba(0,0,0,.08);
+    transform: translateY(-3px);
+  }
+  .stat-num {
+    font-size: 2.8rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #000;
+  }
+
+  .value-icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    background: #f5f5f5;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .team-card {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    border-radius: 14px;
+    transition: box-shadow .2s;
+  }
+  .team-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,.08); }
+  .team-avatar {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin: 0 auto 1rem;
+    display: block;
+  }
+  .team-avatar-placeholder {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1a1a1a, #555);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    color: #fff;
+    margin: 0 auto 1rem;
+    font-weight: 700;
+  }
+
+  .brand-logo {
+    height: 40px;
+    filter: grayscale(100%);
+    opacity: .5;
+    transition: all .2s;
+  }
+  .brand-logo:hover { filter: none; opacity: 1; }
+
+  blockquote {
+    border-left: 4px solid #000;
+    padding-left: 1.5rem;
+    font-size: 1.25rem;
+    font-style: italic;
+    color: #333;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="hero-about">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <p class="text-uppercase small fw-semibold mb-3" style="letter-spacing:.12em;color:#aaa">
+          Bizning hikoyamiz
+        </p>
+        <h1 class="display-4 fw-bold mb-4" style="line-height:1.15">
+          Moda — bu san'at.<br>Biz uni sizga <span style="text-decoration:underline;text-underline-offset:6px">yetkazamiz.</span>
+        </h1>
+        <p class="lead mb-0" style="color:#ccc;max-width:520px">
+          LuxStore — dunyoning eng nufuzli brendlarini O'zbekiston mijozlariga ulashuvchi premium fashion platforma.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Stats -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="row g-4 justify-content-center">
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-num mb-1">200+</div>
+          <p class="text-muted mb-0">Premium brend</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-num mb-1">50K+</div>
+          <p class="text-muted mb-0">Xursand mijoz</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-num mb-1">10K+</div>
+          <p class="text-muted mb-0">Mahsulot assortimenti</p>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card">
+          <div class="stat-num mb-1">3</div>
+          <p class="text-muted mb-0">Yil tajriba</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Mission -->
+<section class="py-6 py-5">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <p class="text-muted small text-uppercase fw-semibold mb-2" style="letter-spacing:.1em">Missiyamiz</p>
+        <h2 class="fw-bold mb-4" style="font-size:2.2rem">
+          Premium modani hamma uchun qulay qilish
+        </h2>
+        <blockquote class="mb-4">
+          "Chiroyli kiyinish — bu o'zingni hurmat qilishning eng oddiy shakli."
+        </blockquote>
+        <p class="text-muted mb-3">
+          Biz 2022-yilda Toshkentda oddiy bir maqsad bilan tashkil topganmiz: O'zbekistondagi moda ishqibozlariga
+          Gucci, Prada, Balenciaga va boshqa dunyoning eng zo'r brendlari mahsulotlarini haqiqiy narxlarda va
+          kafolatli sifatda taqdim etish.
+        </p>
+        <p class="text-muted mb-0">
+          Har bir mahsulot autentiklik tekshiruvidan o'tadi. Har bir yetkazib berish bepul sug'urtalangan.
+          Har bir mijoz maxsus xizmat oladi.
+        </p>
+      </div>
+      <div class="col-lg-6">
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="bg-dark rounded-4 p-4 text-white h-100">
+              <i class="bi bi-shield-check fs-2 mb-3 d-block"></i>
+              <h6 class="fw-bold mb-1">100% Autentik</h6>
+              <p class="small mb-0" style="color:#aaa">Har bir mahsulot brendning rasmiy distribyutorlaridan keladi</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="border rounded-4 p-4 h-100">
+              <i class="bi bi-truck fs-2 mb-3 d-block text-muted"></i>
+              <h6 class="fw-bold mb-1">Bepul yetkazish</h6>
+              <p class="small text-muted mb-0">Butun O'zbekiston bo'ylab 3–5 ish kunida</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="border rounded-4 p-4 h-100">
+              <i class="bi bi-arrow-return-left fs-2 mb-3 d-block text-muted"></i>
+              <h6 class="fw-bold mb-1">30 kun qaytarish</h6>
+              <p class="small text-muted mb-0">Sabab ko'rsatmasdan qaytarasiz</p>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="bg-light rounded-4 p-4 h-100">
+              <i class="bi bi-headset fs-2 mb-3 d-block text-muted"></i>
+              <h6 class="fw-bold mb-1">24/7 Qo'llab-quvvatlash</h6>
+              <p class="small text-muted mb-0">Istalgan savol uchun doim tayyormiz</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Values -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="text-center mb-5">
+      <p class="text-muted small text-uppercase fw-semibold mb-2" style="letter-spacing:.1em">Qadriyatlarimiz</p>
+      <h2 class="fw-bold">Biz nima uchun boshqachamiz?</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="bg-white rounded-4 p-4 h-100">
+          <div class="value-icon"><i class="bi bi-gem"></i></div>
+          <h5 class="fw-bold mb-2">Sifat birinchi</h5>
+          <p class="text-muted mb-0">
+            Biz faqat original, sertifikatlangan mahsulotlar bilan ishlaymiz.
+            Har bir buyurtma maxsus tekshiruvdan o'tadi.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bg-white rounded-4 p-4 h-100">
+          <div class="value-icon"><i class="bi bi-people"></i></div>
+          <h5 class="fw-bold mb-2">Mijoz markazida</h5>
+          <p class="text-muted mb-0">
+            Har bir qarorimizda mijoz tajribasi birinchi o'rinda turadi.
+            Sizning qulayligingiz — bizning g'ururumiz.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bg-white rounded-4 p-4 h-100">
+          <div class="value-icon"><i class="bi bi-leaf"></i></div>
+          <h5 class="fw-bold mb-2">Barqarorlik</h5>
+          <p class="text-muted mb-0">
+            Biz ekologik mas'uliyatni qo'llab-quvvatlovchi brendlarni afzal ko'ramiz
+            va qadoqlashda qayta ishlatiladigan materiallar ishlatamiz.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Team -->
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <p class="text-muted small text-uppercase fw-semibold mb-2" style="letter-spacing:.1em">Jamoa</p>
+      <h2 class="fw-bold">LuxStore ortidagi odamlar</h2>
+    </div>
+    <div class="row g-4 justify-content-center">
+      {% for member in members|default:"" %}
+      <!-- Dynamic team members would go here -->
+      {% empty %}
+      <!-- Static fallback -->
+      <div class="col-6 col-md-3">
+        <div class="team-card">
+          <div class="team-avatar-placeholder">A</div>
+          <h6 class="fw-bold mb-0">Asilbek Karimov</h6>
+          <p class="text-muted small mb-2">Asoschi & CEO</p>
+          <div class="d-flex justify-content-center gap-2">
+            <a href="#" class="text-muted"><i class="bi bi-linkedin"></i></a>
+            <a href="#" class="text-muted"><i class="bi bi-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="team-card">
+          <div class="team-avatar-placeholder" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)">M</div>
+          <h6 class="fw-bold mb-0">Malika Yusupova</h6>
+          <p class="text-muted small mb-2">Moda direktori</p>
+          <div class="d-flex justify-content-center gap-2">
+            <a href="#" class="text-muted"><i class="bi bi-linkedin"></i></a>
+            <a href="#" class="text-muted"><i class="bi bi-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="team-card">
+          <div class="team-avatar-placeholder" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">J</div>
+          <h6 class="fw-bold mb-0">Jasur Nazarov</h6>
+          <p class="text-muted small mb-2">Texnik direktor</p>
+          <div class="d-flex justify-content-center gap-2">
+            <a href="#" class="text-muted"><i class="bi bi-linkedin"></i></a>
+            <a href="#" class="text-muted"><i class="bi bi-github"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="team-card">
+          <div class="team-avatar-placeholder" style="background:linear-gradient(135deg,#10b981,#3b82f6)">Z</div>
+          <h6 class="fw-bold mb-0">Zulfiya Tosheva</h6>
+          <p class="text-muted small mb-2">Mijozlar xizmati</p>
+          <div class="d-flex justify-content-center gap-2">
+            <a href="#" class="text-muted"><i class="bi bi-linkedin"></i></a>
+            <a href="#" class="text-muted"><i class="bi bi-instagram"></i></a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Brands -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <p class="text-center text-muted small text-uppercase fw-semibold mb-4" style="letter-spacing:.1em">
+      Hamkorlik qiluvchi brendlar
+    </p>
+    <div class="d-flex flex-wrap justify-content-center align-items-center gap-5">
+      <span class="fw-bold fs-5 text-muted" style="letter-spacing:.08em;opacity:.45">GUCCI</span>
+      <span class="fw-bold fs-5 text-muted" style="letter-spacing:.08em;opacity:.45">PRADA</span>
+      <span class="fw-bold fs-5 text-muted" style="letter-spacing:.08em;opacity:.45">BALENCIAGA</span>
+      <span class="fw-bold fs-5 text-muted" style="letter-spacing:.08em;opacity:.45">BOTTEGA VENETA</span>
+      <span class="fw-bold fs-5 text-muted" style="letter-spacing:.08em;opacity:.45">SAINT LAURENT</span>
+      <span class="fw-bold fs-5 text-muted" style="letter-spacing:.08em;opacity:.45">BURBERRY</span>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="py-5">
+  <div class="container">
+    <div class="bg-dark text-white rounded-4 p-5 text-center">
+      <h2 class="fw-bold mb-3">Xaridni boshlashga tayyormisiz?</h2>
+      <p class="text-muted mb-4 fs-5">200+ premium brenddan 10,000+ mahsulot sizni kutmoqda.</p>
+      <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <a href="{% url 'products:list' %}" class="btn btn-light btn-lg px-5">
+          <i class="bi bi-bag me-2"></i>Xarid qilish
+        </a>
+        <a href="{% url 'core:contact' %}" class="btn btn-outline-light btn-lg px-5">
+          <i class="bi bi-envelope me-2"></i>Biz bilan bog'laning
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

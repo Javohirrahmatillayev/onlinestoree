@@ -1,0 +1,334 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} — LuxStore{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-dark">Bosh sahifa</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'products:list' %}" class="text-dark">Mahsulotlar</a></li>
+      {% if product.category %}
+      <li class="breadcrumb-item"><a href="{{ product.category.get_absolute_url }}" class="text-dark">{{ product.category.name }}</a></li>
+      {% endif %}
+      <li class="breadcrumb-item active">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-5">
+
+    <!-- Image gallery -->
+    <div class="col-lg-7">
+      <div class="row g-2">
+        <!-- Thumbnails -->
+        <div class="col-2 d-flex flex-column gap-2">
+          {% for img in product.images.all %}
+          <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}"
+               class="img-fluid rounded product-thumbnail {% if forloop.first %}active{% endif %}"
+               style="height:80px;object-fit:cover;cursor:pointer"
+               onclick="setMain(this)">
+          {% endfor %}
+        </div>
+        <!-- Main image -->
+        <div class="col-10">
+          {% if product.images.first %}
+          <img id="main-product-image" src="{{ product.images.first.image.url }}"
+               alt="{{ product.name }}" class="img-fluid rounded w-100"
+               style="max-height:580px;object-fit:cover">
+          {% else %}
+          <div class="bg-light rounded d-flex align-items-center justify-content-center"
+               style="height:580px">
+            <i class="bi bi-image text-muted" style="font-size:5rem"></i>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Product info -->
+    <div class="col-lg-5">
+      {% if product.brand %}
+      <p class="text-muted text-uppercase small fw-semibold mb-1">{{ product.brand.name }}</p>
+      {% endif %}
+      <h1 class="h3 fw-bold mb-3">{{ product.name }}</h1>
+
+      <!-- Price -->
+      <div class="mb-4">
+        {% if product.discount_price %}
+        <span class="fs-3 fw-bold">${{ product.discount_price }}</span>
+        <span class="text-muted text-decoration-line-through ms-2 fs-5">${{ product.price }}</span>
+        <span class="badge bg-danger ms-2">-{{ product.discount_percent }}% chegirma</span>
+        {% else %}
+        <span class="fs-3 fw-bold">${{ product.price }}</span>
+        {% endif %}
+      </div>
+
+      <!-- Stock -->
+      {% if product.in_stock %}
+      <p class="text-success small mb-4"><i class="bi bi-check-circle-fill me-1"></i>Omborda mavjud ({{ product.stock }} ta)</p>
+      {% else %}
+      <p class="text-danger small mb-4"><i class="bi bi-x-circle-fill me-1"></i>Omborda yo'q</p>
+      {% endif %}
+
+      <form method="post" action="{% url 'cart:add' product.id %}">
+        {% csrf_token %}
+
+        <!-- Variant selection -->
+        {% if product.variants.all %}
+        <div class="mb-4">
+          {% with sizes=product.variants.all|dictsort:"size" %}
+          {% if product.variants.first.size %}
+          <p class="fw-semibold small mb-2">O'lcham</p>
+          <div class="d-flex flex-wrap gap-2 mb-3" id="size-selector">
+            {% for variant in product.variants.all %}
+            {% if variant.size %}
+            <input type="radio" class="btn-check" name="size" id="size-{{ variant.id }}"
+                   value="{{ variant.size }}" {% if forloop.first %}checked{% endif %}>
+            <label class="btn btn-outline-dark btn-sm" for="size-{{ variant.id }}">
+              {{ variant.size }}
+              {% if variant.stock == 0 %}<span class="text-muted"> ×</span>{% endif %}
+            </label>
+            {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+
+          {% if product.variants.first.color %}
+          <p class="fw-semibold small mb-2">Rang</p>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            {% for variant in product.variants.all %}
+            {% if variant.color %}
+            <input type="radio" class="btn-check" name="color" id="color-{{ variant.id }}"
+                   value="{{ variant.color }}" {% if forloop.first %}checked{% endif %}>
+            <label class="btn btn-outline-dark btn-sm" for="color-{{ variant.id }}">{{ variant.color }}</label>
+            {% endif %}
+            {% endfor %}
+          </div>
+          {% endif %}
+          {% endwith %}
+        </div>
+        {% endif %}
+
+        <!-- Quantity -->
+        <div class="mb-4">
+          <p class="fw-semibold small mb-2">Miqdor</p>
+          <div class="input-group" style="width:140px">
+            <button class="btn btn-outline-dark" type="button" data-quantity="-">−</button>
+            <input type="number" class="form-control text-center" name="quantity" value="1" min="1" max="{{ product.stock }}">
+            <button class="btn btn-outline-dark" type="button" data-quantity="+">+</button>
+          </div>
+        </div>
+
+        {% if product.in_stock %}
+        <button type="submit" class="btn btn-dark btn-lg w-100 mb-3">
+          <i class="bi bi-bag-plus me-2"></i>Savatga qo'shish
+        </button>
+        {% else %}
+        <button type="button" class="btn btn-secondary btn-lg w-100 mb-3" disabled>Omborda yo'q</button>
+        {% endif %}
+      </form>
+
+      <!-- Wishlist -->
+      {% if user.is_authenticated %}
+      <button class="btn w-100 mb-4 wish-toggle-btn
+                     {% if product.id in wishlist_ids %}btn-danger{% else %}btn-outline-dark{% endif %}"
+              id="detail-wish-btn"
+              data-product-id="{{ product.id }}"
+              data-url="{% url 'cart:wishlist_toggle' product.id %}"
+              data-label-add="<i class='bi bi-heart me-2'></i>Sevimlilarga qo'shish"
+              data-label-remove="<i class='bi bi-heart-fill me-2'></i>Sevimlilardan o'chirish">
+        {% if product.id in wishlist_ids %}
+        <i class="bi bi-heart-fill me-2"></i>Sevimlilardan o'chirish
+        {% else %}
+        <i class="bi bi-heart me-2"></i>Sevimlilarga qo'shish
+        {% endif %}
+      </button>
+      {% else %}
+      <a href="{% url 'users:login' %}?next={{ request.path }}"
+         class="btn btn-outline-dark w-100 mb-4">
+        <i class="bi bi-heart me-2"></i>Sevimlilarga qo'shish
+      </a>
+      {% endif %}
+
+      <!-- Description accordion -->
+      <div class="accordion border-top" id="productAccordion">
+        <div class="accordion-item border-0">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed px-0 bg-transparent fw-semibold" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#descCollapse">
+              Tavsif
+            </button>
+          </h2>
+          <div id="descCollapse" class="accordion-collapse collapse" data-bs-parent="#productAccordion">
+            <div class="accordion-body px-0 text-muted">{{ product.description|linebreaks }}</div>
+          </div>
+        </div>
+        <div class="accordion-item border-0 border-top">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed px-0 bg-transparent fw-semibold" type="button"
+                    data-bs-toggle="collapse" data-bs-target="#shippingCollapse">
+              Yetkazib berish
+            </button>
+          </h2>
+          <div id="shippingCollapse" class="accordion-collapse collapse" data-bs-parent="#productAccordion">
+            <div class="accordion-body px-0 text-muted">
+              <ul class="list-unstyled mb-0">
+                <li><i class="bi bi-truck me-2"></i>Standart: 3-5 ish kuni</li>
+                <li><i class="bi bi-lightning me-2 mt-2 d-inline-block"></i>Express: 1-2 ish kuni</li>
+                <li><i class="bi bi-arrow-return-left me-2 mt-2 d-inline-block"></i>Qaytarish: 30 kun ichida</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Reviews -->
+  <div class="row mt-5">
+    <div class="col-12">
+      <hr class="mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold mb-0">Mijozlar sharhlari
+          {% if product.reviews.count %}
+          <span class="text-muted fw-normal fs-6">({{ product.reviews.count }} ta)</span>
+          {% endif %}
+        </h3>
+        {% if user.is_authenticated %}
+        <button class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#reviewModal">
+          Sharh yozish
+        </button>
+        {% endif %}
+      </div>
+
+      {% if product.reviews.all %}
+      <div class="row g-4">
+        {% for review in product.reviews.all %}
+        {% if review.is_approved %}
+        <div class="col-md-6">
+          <div class="card border-0 bg-light p-3">
+            <div class="d-flex justify-content-between mb-2">
+              <span class="fw-semibold">{{ review.user.get_full_name|default:review.user.username }}</span>
+              <div class="text-warning">
+                {% for i in "12345" %}
+                {% if forloop.counter <= review.rating %}
+                <i class="bi bi-star-fill"></i>
+                {% else %}
+                <i class="bi bi-star text-muted"></i>
+                {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+            <p class="text-muted mb-0 small">{{ review.comment }}</p>
+            <small class="text-muted mt-2">{{ review.created_at|date:"d.m.Y" }}</small>
+          </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-muted">Hali sharh yo'q. Birinchi bo'lib yozing!</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Related products -->
+  {% if related %}
+  <div class="mt-5">
+    <h3 class="fw-bold mb-4">O'xshash mahsulotlar</h3>
+    <div class="row g-4">
+      {% for p in related %}
+      {% with product=p %}
+      {% include 'includes/product_card.html' %}
+      {% endwith %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+
+<!-- Review Modal -->
+{% if user.is_authenticated %}
+<div class="modal fade" id="reviewModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold">Sharh yozish</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post" action="{% url 'products:add_review' product.slug %}">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Baho</label>
+            <div class="d-flex gap-2">
+              {% for i in "54321" %}
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="rating" value="{{ i }}" id="star{{ i }}" required>
+                <label class="form-check-label" for="star{{ i }}">{{ i }} ⭐</label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Sharh</label>
+            <textarea class="form-control" name="comment" rows="4" placeholder="Mahsulot haqida fikringiz..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Bekor</button>
+          <button type="submit" class="btn btn-dark">Yuborish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function setMain(thumb) {
+  document.getElementById('main-product-image').src = thumb.src;
+  document.querySelectorAll('.product-thumbnail').forEach(t => t.classList.remove('active'));
+  thumb.classList.add('active');
+}
+
+// Detail page wishlist toggle
+const detailWishBtn = document.getElementById('detail-wish-btn');
+if (detailWishBtn) {
+  const csrf = document.cookie.match(/csrftoken=([^;]+)/)?.[1] ?? '';
+  detailWishBtn.addEventListener('click', function () {
+    fetch(this.dataset.url, {
+      method: 'POST',
+      headers: { 'x-requested-with': 'XMLHttpRequest', 'X-CSRFToken': csrf },
+    })
+    .then(r => r.json())
+    .then(data => {
+      const isAdded = data.status === 'added';
+      this.innerHTML = isAdded
+        ? this.dataset.labelRemove
+        : this.dataset.labelAdd;
+      this.classList.toggle('btn-danger', isAdded);
+      this.classList.toggle('btn-outline-dark', !isAdded);
+      // Navbar badge
+      updateWishBadge(data.count);
+    });
+  });
+}
+
+function updateWishBadge(count) {
+  const badge = document.getElementById('wishlist-badge');
+  if (badge) {
+    badge.textContent = count;
+    badge.style.display = count > 0 ? 'flex' : 'none';
+  }
+}
+</script>
+{% endblock %}

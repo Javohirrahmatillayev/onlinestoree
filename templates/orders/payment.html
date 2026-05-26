@@ -1,0 +1,361 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}To'lov — Buyurtma #{{ order.id }} — LuxStore{% endblock %}
+
+{% block extra_css %}
+<style>
+  body { background: var(--color-bg-soft); }
+  .checkout-wrap { background: var(--color-white); }
+  .checkout-main { padding: 2.5rem; }
+  .checkout-sidebar {
+    background: var(--color-bg-soft);
+    border-left: 1px solid var(--color-border);
+    padding: 2.5rem 2rem;
+    min-height: 100vh;
+  }
+  .section-title {
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--color-text-muted);
+    margin-bottom: 1.25rem;
+  }
+  /* Payment method selector */
+  .pay-method {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .pay-method label {
+    flex: 1;
+    min-width: 100px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: .875rem;
+    font-weight: 500;
+    transition: var(--transition);
+  }
+  .pay-method input[type=radio]:checked + label,
+  .pay-method label:has(input:checked) {
+    border-color: var(--color-black);
+    background: #f9f9f9;
+  }
+  .pay-method label img { height: 20px; }
+
+  #card-element {
+    padding: 13px 14px;
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-white);
+  }
+  #card-element.StripeElement--focus { border-color: var(--color-black); }
+  #card-element.StripeElement--invalid { border-color: var(--color-danger); }
+  #card-errors { color: var(--color-danger); font-size: .8rem; margin-top: .4rem; min-height: 18px; }
+
+  .summary-thumb {
+    width: 56px; height: 70px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+  }
+  .thumb-placeholder {
+    width: 56px; height: 70px;
+    background: var(--color-bg-muted);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .demo-notice {
+    background: #f0f9ff;
+    border: 1.5px solid #bae6fd;
+    border-radius: var(--radius-md);
+    padding: 1rem 1.25rem;
+    font-size: .875rem;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 991px) {
+    .checkout-sidebar { border-left: none; border-top: 1px solid var(--color-border); min-height: auto; }
+    .checkout-main, .checkout-sidebar { padding: 1.75rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="checkout-wrap">
+    <div class="row g-0 justify-content-center">
+
+      <!-- LEFT: Payment form -->
+      <div class="col-lg-7">
+        <div class="checkout-main" style="max-width:580px;margin:0 auto">
+
+          <!-- Logo -->
+          <a href="{% url 'core:home' %}" class="d-block fw-bold fs-5 mb-4"
+             style="letter-spacing:-.03em;text-decoration:none;color:#111">LuxStore</a>
+
+          <!-- Step bar -->
+          <div class="step-bar mb-4">
+            <div class="step-item done">
+              <div class="step-num"><i class="bi bi-check" style="font-size:.75rem"></i></div>
+              <span>Savat</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-item done">
+              <div class="step-num"><i class="bi bi-check" style="font-size:.75rem"></i></div>
+              <span>Yetkazib berish</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-item active">
+              <div class="step-num">3</div>
+              <span>To'lov</span>
+            </div>
+          </div>
+
+          <!-- Order confirmed -->
+          <div class="d-flex align-items-center gap-3 p-3 rounded mb-4"
+               style="background:#f0fdf4;border:1px solid #bbf7d0">
+            <i class="bi bi-check-circle-fill" style="color:var(--color-success);font-size:1.2rem;flex-shrink:0"></i>
+            <div>
+              <p class="fw-semibold mb-0 small">Buyurtma #{{ order.id }} qabul qilindi</p>
+              <p class="text-muted mb-0" style="font-size:.78rem">To'lovni amalga oshiring</p>
+            </div>
+          </div>
+
+          {% if client_secret %}
+          <!-- Stripe Elements -->
+          <div>
+            <p class="section-title">To'lov usuli</p>
+            <div class="pay-method">
+              <label>
+                <i class="bi bi-credit-card"></i> Karta
+              </label>
+              <label style="opacity:.4;cursor:default">
+                PayPal
+              </label>
+              <label style="opacity:.4;cursor:default">
+                <i class="bi bi-apple"></i> Apple Pay
+              </label>
+            </div>
+
+            <form id="payment-form">
+              {% csrf_token %}
+              <div class="mb-3">
+                <label class="form-label">Karta ma'lumotlari</label>
+                <div id="card-element"></div>
+                <div id="card-errors"></div>
+              </div>
+              <div class="mb-4">
+                <label class="form-label">Karta egasi</label>
+                <input type="text" id="cardholder-name" class="form-control"
+                       value="{{ order.full_name }}" placeholder="Ism familiya">
+              </div>
+              <button type="submit" id="pay-btn" class="btn btn-dark btn-lg w-100">
+                <span id="pay-text">
+                  <i class="bi bi-lock-fill me-2" style="font-size:.9rem"></i>${{ order.total_price }} to'lash
+                </span>
+                <span id="pay-spin" class="d-none">
+                  <span class="spinner-border spinner-border-sm me-2"></span>Jarayonda...
+                </span>
+              </button>
+            </form>
+          </div>
+
+          {% else %}
+          <!-- Demo mode -->
+          <div class="demo-notice">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-info-circle-fill mt-1" style="color:#0369a1;flex-shrink:0"></i>
+              <div>
+                <p class="fw-semibold mb-1 small">Demo rejim — Stripe ulanmagan</p>
+                <p class="mb-0 text-muted small">
+                  Haqiqiy to'lov uchun <code>.env</code> da Stripe kalitlarini sozlang.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <p class="section-title">To'lov usuli</p>
+            <div class="pay-method mb-4">
+              <label style="border-color:var(--color-black);background:#f9f9f9">
+                <i class="bi bi-credit-card"></i> Karta (demo)
+              </label>
+            </div>
+
+            <!-- Demo card info -->
+            <div class="rounded p-3 mb-4" style="background:var(--color-bg-soft);border:1px solid var(--color-border)">
+              <p class="section-title mb-2">Test karta</p>
+              <p class="mb-1 small">Raqam: <code>4242 4242 4242 4242</code></p>
+              <p class="mb-1 small">Muddat: <code>12/34</code> &nbsp; CVC: <code>123</code></p>
+            </div>
+
+            <div class="row g-2 mb-3">
+              <div class="col-12">
+                <label class="form-label">Karta raqami</label>
+                <input type="text" class="form-control" value="4242 4242 4242 4242" readonly
+                       style="letter-spacing:.1em;color:var(--color-text-muted)">
+              </div>
+              <div class="col-6">
+                <label class="form-label">Muddat</label>
+                <input type="text" class="form-control" value="12 / 34" readonly style="color:var(--color-text-muted)">
+              </div>
+              <div class="col-6">
+                <label class="form-label">CVC</label>
+                <input type="text" class="form-control" value="123" readonly style="color:var(--color-text-muted)">
+              </div>
+            </div>
+
+            <form id="demo-payment-form" method="post"
+                  action="{% url 'orders:payment_confirm' order.id %}">
+              {% csrf_token %}
+              <input type="hidden" name="payment_intent_id" value="demo_{{ order.id }}">
+              <button type="submit" class="btn btn-dark btn-lg w-100">
+                <i class="bi bi-lock-fill me-2" style="font-size:.9rem"></i>
+                ${{ order.total_price }} to'lashni tasdiqlash
+              </button>
+            </form>
+          </div>
+          {% endif %}
+
+          <!-- Card logos -->
+          <div class="d-flex align-items-center justify-content-center gap-3 mt-4 pt-3"
+               style="border-top:1px solid var(--color-border)">
+            <i class="bi bi-lock text-muted small"></i>
+            <span class="text-muted" style="font-size:.75rem">SSL orqali xavfsiz</span>
+            <span style="border:1px solid var(--color-border);border-radius:3px;padding:2px 6px;font-size:.7rem;font-weight:700">VISA</span>
+            <span style="border:1px solid var(--color-border);border-radius:3px;padding:2px 6px;font-size:.7rem;font-weight:700">MC</span>
+            <span style="border:1px solid var(--color-border);border-radius:3px;padding:2px 6px;font-size:.7rem;font-weight:700">AMEX</span>
+          </div>
+
+          <a href="{% url 'orders:checkout' %}" class="d-flex align-items-center gap-1 text-muted small mt-3 text-decoration-none justify-content-center">
+            <i class="bi bi-chevron-left" style="font-size:.75rem"></i> Manzilga qaytish
+          </a>
+        </div>
+      </div>
+
+      <!-- RIGHT: Order summary -->
+      <div class="col-lg-5">
+        <div class="checkout-sidebar sticky-top" style="top:0">
+
+          <p class="section-title">Buyurtma #{{ order.id }}</p>
+
+          <!-- Items -->
+          <div class="mb-4">
+            {% for item in order.items.all %}
+            <div class="d-flex gap-3 mb-3 {% if not forloop.last %}pb-3 border-bottom{% endif %}"
+                 style="border-color:var(--color-border)">
+              <div class="position-relative flex-shrink-0">
+                {% if item.product and item.product.images.first %}
+                <img src="{{ item.product.images.first.image.url }}"
+                     alt="{{ item.product_name }}" class="summary-thumb">
+                {% else %}
+                <div class="thumb-placeholder"><i class="bi bi-image text-muted small"></i></div>
+                {% endif %}
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill"
+                      style="background:var(--color-text-muted);font-size:.65rem">
+                  {{ item.quantity }}
+                </span>
+              </div>
+              <div class="flex-grow-1">
+                <p class="fw-semibold mb-0 small">{{ item.product_name }}</p>
+                <p class="text-muted mb-0" style="font-size:.8rem">{{ item.quantity }} × ${{ item.price }}</p>
+              </div>
+              <div class="text-end flex-shrink-0">
+                <p class="fw-bold mb-0 small">${{ item.subtotal }}</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Address summary -->
+          <div class="p-3 rounded mb-4" style="background:var(--color-bg-muted)">
+            <p class="section-title mb-2">Yetkazib berish</p>
+            <p class="mb-0 small fw-semibold">{{ order.full_name }}</p>
+            <p class="text-muted mb-0 small">{{ order.address }}, {{ order.city }}</p>
+            <p class="text-muted mb-0 small">{{ order.country }}</p>
+          </div>
+
+          <hr style="border-color:var(--color-border)">
+
+          <div class="d-flex justify-content-between mb-2">
+            <span style="font-size:.875rem;color:var(--color-text-muted)">Mahsulotlar</span>
+            <span style="font-size:.875rem">${{ order.total_price }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-3">
+            <span style="font-size:.875rem;color:var(--color-text-muted)">Yetkazib berish</span>
+            <span style="font-size:.875rem;color:var(--color-success);font-weight:600">Bepul</span>
+          </div>
+          <hr style="border-color:var(--color-border)">
+          <div class="d-flex justify-content-between">
+            <span class="fw-bold">Jami</span>
+            <span class="fw-bold fs-5">${{ order.total_price }}</span>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if client_secret %}
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+const stripe = Stripe('{{ stripe_public_key }}');
+const elements = stripe.elements();
+const card = elements.create('card', {
+  style: {
+    base: {
+      fontSize: '15px',
+      color: '#111',
+      fontFamily: 'Inter, system-ui, sans-serif',
+      '::placeholder': { color: '#bbb' },
+    },
+    invalid: { color: '#e5002b' },
+  }
+});
+card.mount('#card-element');
+card.on('change', e => {
+  document.getElementById('card-errors').textContent = e.error ? e.error.message : '';
+});
+
+document.getElementById('payment-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = document.getElementById('pay-btn');
+  btn.disabled = true;
+  document.getElementById('pay-text').classList.add('d-none');
+  document.getElementById('pay-spin').classList.remove('d-none');
+
+  const { paymentIntent, error } = await stripe.confirmCardPayment('{{ client_secret }}', {
+    payment_method: {
+      card,
+      billing_details: { name: document.getElementById('cardholder-name').value }
+    }
+  });
+
+  if (error) {
+    document.getElementById('card-errors').textContent = error.message;
+    btn.disabled = false;
+    document.getElementById('pay-text').classList.remove('d-none');
+    document.getElementById('pay-spin').classList.add('d-none');
+    return;
+  }
+
+  const fd = new FormData();
+  fd.append('csrfmiddlewaretoken', '{{ csrf_token }}');
+  fd.append('payment_intent_id', paymentIntent.id);
+  await fetch('{% url "orders:payment_confirm" order.id %}', { method: 'POST', body: fd });
+  window.location.href = '{% url "orders:payment_success" %}?order={{ order.id }}';
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category.name }} — LuxStore{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-dark">Bosh sahifa</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'products:list' %}" class="text-dark">Mahsulotlar</a></li>
+      {% if category.parent %}
+      <li class="breadcrumb-item"><a href="{{ category.parent.get_absolute_url }}" class="text-dark">{{ category.parent.name }}</a></li>
+      {% endif %}
+      <li class="breadcrumb-item active">{{ category.name }}</li>
+    </ol>
+  </nav>
+
+  <!-- Category header -->
+  <div class="mb-5">
+    {% if category.image %}
+    <div class="rounded overflow-hidden mb-4" style="height:200px">
+      <img src="{{ category.image.url }}" alt="{{ category.name }}" class="w-100 h-100" style="object-fit:cover">
+    </div>
+    {% endif %}
+    <h1 class="fw-bold">{{ category.name }}</h1>
+    {% if category.description %}
+    <p class="text-muted">{{ category.description }}</p>
+    {% endif %}
+
+    <!-- Subcategories -->
+    {% if category.children.all %}
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      {% for sub in category.children.all %}
+      <a href="{{ sub.get_absolute_url }}" class="btn btn-outline-dark btn-sm">{{ sub.name }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Products -->
+  {% if products %}
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <p class="text-muted mb-0 small">{{ paginator.count }} ta mahsulot</p>
+  </div>
+  <div class="row g-4">
+    {% for product in products %}
+    {% include 'includes/product_card.html' %}
+    {% endfor %}
+  </div>
+
+  {% if is_paginated %}
+  <nav class="mt-5 d-flex justify-content-center">
+    <ul class="pagination">
+      {% if page_obj.has_previous %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a></li>
+      {% endif %}
+      {% for num in paginator.page_range %}
+      {% if page_obj.number == num %}
+      <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+      {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+      <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+      {% endif %}
+      {% endfor %}
+      {% if page_obj.has_next %}
+      <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-inbox fs-1 text-muted"></i>
+    <p class="text-muted mt-3">Bu kategoriyada mahsulotlar yo'q</p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

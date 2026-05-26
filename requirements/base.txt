@@ -1,0 +1,8 @@
+Django==6.0.5
+pillow==12.2.0
+python-decouple==3.8
+psycopg2-binary==2.9.12
+django-crispy-forms==2.6
+crispy-bootstrap5==2026.3
+django-storages==1.14.6
+stripe==15.1.0

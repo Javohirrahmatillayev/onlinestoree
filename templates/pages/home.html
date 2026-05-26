@@ -1,0 +1,260 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}LuxStore — Premium Moda Do'koni{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero-section {
+    background: #111;
+    color: #fff;
+    min-height: 560px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-section::after {
+    content: '';
+    position: absolute;
+    right: 0; top: 0; bottom: 0;
+    width: 45%;
+    background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+    clip-path: polygon(8% 0, 100% 0, 100% 100%, 0% 100%);
+  }
+  .hero-label {
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 1rem;
+  }
+  .hero-title {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.04em;
+    margin-bottom: 1.25rem;
+  }
+  .hero-sub {
+    color: #aaa;
+    font-size: 1rem;
+    max-width: 380px;
+    line-height: 1.7;
+    margin-bottom: 2rem;
+  }
+  .cat-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--color-text);
+    transition: var(--transition);
+  }
+  .cat-chip:hover { color: var(--color-text); transform: translateY(-3px); }
+  .cat-chip .cat-img {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: var(--color-bg-muted);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    transition: var(--transition);
+  }
+  .cat-chip:hover .cat-img { background: #e0e0e0; }
+  .cat-chip .cat-img img { width: 100%; height: 100%; object-fit: cover; }
+  .cat-chip .cat-name { font-size: .8rem; font-weight: 600; }
+
+  .section-hd {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1.75rem;
+  }
+  .section-hd h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -.03em; margin: 0; }
+  .section-hd a { font-size: .8rem; font-weight: 600; color: var(--color-text-muted); text-decoration: none; }
+  .section-hd a:hover { color: var(--color-text); }
+
+  .brand-strip {
+    background: var(--color-bg-soft);
+    padding: 2.5rem 0;
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .brand-name {
+    font-size: 1rem;
+    font-weight: 800;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: #ccc;
+    transition: var(--transition);
+    text-decoration: none;
+  }
+  .brand-name:hover { color: var(--color-text); }
+
+  .promo-banner {
+    background: var(--color-black);
+    color: var(--color-white);
+    border-radius: 20px;
+    padding: 3.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="hero-section">
+  <div class="container" style="position:relative;z-index:1">
+    <div class="row">
+      <div class="col-lg-6">
+        <p class="hero-label">Yangi kolleksiya · 2025</p>
+        <h1 class="hero-title">
+          Moda.<br>San'at.<br>Siz.
+        </h1>
+        <p class="hero-sub">
+          Dunyoning eng nufuzli brendlaridan premium mahsulotlar — to'g'ridan-to'g'ri sizga.
+        </p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="{% url 'products:list' %}" class="btn btn-light btn-lg">
+            Kolleksiyani ko'rish
+          </a>
+          <a href="{% url 'core:about' %}" class="btn btn-lg"
+             style="color:#aaa;border:1.5px solid #333">
+            Biz haqimizda
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Categories -->
+{% if categories %}
+<section class="py-5">
+  <div class="container">
+    <div class="section-hd">
+      <h2>Kategoriyalar</h2>
+      <a href="{% url 'products:list' %}">Barchasini ko'rish →</a>
+    </div>
+    <div class="d-flex gap-4 flex-wrap">
+      {% for category in categories %}
+      <a href="{{ category.get_absolute_url }}" class="cat-chip">
+        <div class="cat-img">
+          {% if category.image %}
+          <img src="{{ category.image.url }}" alt="{{ category.name }}">
+          {% else %}
+          <i class="bi bi-grid fs-3 text-muted"></i>
+          {% endif %}
+        </div>
+        <span class="cat-name">{{ category.name }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Brands strip -->
+<div class="brand-strip">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-center gap-5 flex-wrap">
+      <span class="brand-name">GUCCI</span>
+      <span class="brand-name">PRADA</span>
+      <span class="brand-name">BALENCIAGA</span>
+      <span class="brand-name">BOTTEGA VENETA</span>
+      <span class="brand-name">BURBERRY</span>
+      <span class="brand-name">DIOR</span>
+    </div>
+  </div>
+</div>
+
+<!-- Featured Products -->
+{% if featured_products %}
+<section class="py-5">
+  <div class="container">
+    <div class="section-hd">
+      <h2>Tanlangan mahsulotlar</h2>
+      <a href="{% url 'products:list' %}?sort=-created_at">Barchasini ko'rish →</a>
+    </div>
+    <div class="row g-3">
+      {% for product in featured_products %}
+      {% include 'includes/product_card.html' %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Promo banner -->
+<section class="py-4">
+  <div class="container">
+    <div class="promo-banner">
+      <div>
+        <p style="font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#666;margin-bottom:.5rem">
+          Maxsus taklif
+        </p>
+        <h2 style="font-size:2rem;font-weight:800;letter-spacing:-.03em;margin-bottom:.5rem">
+          Bepul yetkazib berish
+        </h2>
+        <p style="color:#999;margin:0">Har qanday buyurtma uchun — hech qanday minimum yo'q.</p>
+      </div>
+      <a href="{% url 'products:list' %}" class="btn btn-light btn-lg flex-shrink-0">
+        Xarid qilish
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- New Arrivals -->
+{% if new_arrivals %}
+<section class="py-5">
+  <div class="container">
+    <div class="section-hd">
+      <h2>Yangi kelganlar</h2>
+      <a href="{% url 'products:list' %}?sort=-created_at">Barchasini ko'rish →</a>
+    </div>
+    <div class="row g-3">
+      {% for product in new_arrivals %}
+      {% include 'includes/product_card.html' %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Values strip -->
+<section class="py-5 mt-2" style="border-top:1px solid var(--color-border)">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-6 col-md-3">
+        <i class="bi bi-shield-check fs-2 mb-2 d-block text-muted"></i>
+        <p class="fw-bold mb-1 small">100% Autentik</p>
+        <p class="text-muted" style="font-size:.8rem">Kafolatli original mahsulotlar</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <i class="bi bi-truck fs-2 mb-2 d-block text-muted"></i>
+        <p class="fw-bold mb-1 small">Bepul yetkazish</p>
+        <p class="text-muted" style="font-size:.8rem">Butun O'zbekiston bo'ylab</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <i class="bi bi-arrow-return-left fs-2 mb-2 d-block text-muted"></i>
+        <p class="fw-bold mb-1 small">30 kun qaytarish</p>
+        <p class="text-muted" style="font-size:.8rem">Sabab ko'rsatmasdan</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <i class="bi bi-headset fs-2 mb-2 d-block text-muted"></i>
+        <p class="fw-bold mb-1 small">24/7 Qo'llab-quvvatlash</p>
+        <p class="text-muted" style="font-size:.8rem">Doim yordam berishga tayyor</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

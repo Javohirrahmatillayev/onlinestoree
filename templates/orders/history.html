@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Buyurtmalarim — LuxStore{% endblock %}
+
+{% block extra_css %}
+<style>
+  .order-card {
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 1.5rem;
+    background: #fff;
+    transition: box-shadow .2s, transform .2s;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    margin-bottom: 1rem;
+  }
+  .order-card:hover {
+    box-shadow: 0 4px 20px rgba(0,0,0,.08);
+    transform: translateY(-1px);
+    color: inherit;
+  }
+  .order-item-thumb {
+    width: 52px; height: 64px;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+  .thumb-placeholder {
+    width: 52px; height: 64px;
+    background: #f5f5f5;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  /* Status badges */
+  .badge-pending    { background: #fff3cd; color: #856404; }
+  .badge-processing { background: #cff4fc; color: #055160; }
+  .badge-shipped    { background: #d1e7dd; color: #0f5132; }
+  .badge-delivered  { background: #d1fae5; color: #065f46; }
+  .badge-cancelled  { background: #f8d7da; color: #842029; }
+  .badge-refunded   { background: #e2e3e5; color: #41464b; }
+  .status-pill {
+    font-size: .75rem; font-weight: 600;
+    padding: .25rem .65rem;
+    border-radius: 20px;
+    display: inline-block;
+  }
+  .paid-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'core:home' %}" class="text-dark">Bosh sahifa</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'users:profile' %}" class="text-dark">Profil</a></li>
+      <li class="breadcrumb-item active">Buyurtmalarim</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <h1 class="fw-bold mb-0">Buyurtmalarim</h1>
+    <a href="{% url 'products:list' %}" class="btn btn-dark">
+      <i class="bi bi-bag me-1"></i>Xarid qilish
+    </a>
+  </div>
+
+  {% if orders %}
+
+  <!-- Stats row -->
+  <div class="row g-3 mb-5">
+    <div class="col-6 col-md-3">
+      <div class="card border-0 bg-light p-3 text-center rounded-3">
+        <p class="display-6 fw-bold mb-0">{{ orders|length }}</p>
+        <p class="text-muted small mb-0">Jami buyurtma</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 bg-light p-3 text-center rounded-3">
+        <p class="display-6 fw-bold mb-0">
+          {{ orders|length }}
+        </p>
+        <p class="text-muted small mb-0">Aktiv</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 bg-light p-3 text-center rounded-3">
+        <p class="display-6 fw-bold mb-0 text-success">
+          {% for o in orders %}{% if o.paid %}✓{% endif %}{% endfor %}
+        </p>
+        <p class="text-muted small mb-0">To'langan</p>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card border-0 bg-light p-3 text-center rounded-3">
+        <p class="display-6 fw-bold mb-0">🚚</p>
+        <p class="text-muted small mb-0">Yo'lda</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orders list -->
+  {% for order in orders %}
+  <a href="{% url 'orders:detail' order.pk %}" class="order-card">
+    <div class="d-flex flex-wrap align-items-start gap-3">
+
+      <!-- Thumbnails -->
+      <div class="d-flex gap-1 flex-shrink-0">
+        {% for item in order.items.all|slice:":3" %}
+          {% if item.product and item.product.images.first %}
+          <img src="{{ item.product.images.first.image.url }}"
+               alt="{{ item.product_name }}"
+               class="order-item-thumb">
+          {% else %}
+          <div class="thumb-placeholder">
+            <i class="bi bi-image text-muted small"></i>
+          </div>
+          {% endif %}
+        {% endfor %}
+        {% if order.items.count > 3 %}
+        <div class="thumb-placeholder">
+          <span class="fw-bold text-muted small">+{{ order.items.count|add:"-3" }}</span>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Info -->
+      <div class="flex-grow-1">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+          <div>
+            <span class="fw-bold">Buyurtma #{{ order.id }}</span>
+            <span class="text-muted small ms-2">{{ order.created_at|date:"d.m.Y" }}</span>
+          </div>
+          <span class="status-pill badge-{{ order.status }}">{{ order.get_status_display }}</span>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <div>
+            <span class="text-muted small me-3">
+              <i class="bi bi-box me-1"></i>{{ order.items.count }} ta mahsulot
+            </span>
+            <span class="text-muted small">
+              <i class="bi bi-geo-alt me-1"></i>{{ order.city }}, {{ order.country }}
+            </span>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            {% if order.paid %}
+            <span class="paid-dot bg-success"></span>
+            <span class="text-success small fw-semibold">To'langan</span>
+            {% else %}
+            <span class="paid-dot bg-warning"></span>
+            <span class="text-warning small fw-semibold">To'lanmagan</span>
+            {% endif %}
+            <span class="fw-bold ms-3">${{ order.total_price }}</span>
+            <i class="bi bi-chevron-right text-muted"></i>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </a>
+  {% endfor %}
+
+  <!-- Pagination -->
+  {% if is_paginated %}
+  <nav class="mt-4">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+      <li class="page-item">
+        <a class="page-link text-dark" href="?page={{ page_obj.previous_page_number }}">
+          <i class="bi bi-chevron-left"></i>
+        </a>
+      </li>
+      {% endif %}
+      {% for num in paginator.page_range %}
+      <li class="page-item {% if num == page_obj.number %}active{% endif %}">
+        <a class="page-link {% if num == page_obj.number %}bg-dark border-dark text-white{% else %}text-dark{% endif %}"
+           href="?page={{ num }}">{{ num }}</a>
+      </li>
+      {% endfor %}
+      {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link text-dark" href="?page={{ page_obj.next_page_number }}">
+          <i class="bi bi-chevron-right"></i>
+        </a>
+      </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% else %}
+  <!-- Empty state -->
+  <div class="text-center py-5" style="max-width:420px;margin:0 auto">
+    <div class="mb-4" style="font-size:5rem">
+      <i class="bi bi-bag text-muted"></i>
+    </div>
+    <h3 class="fw-bold mb-2">Hali buyurtma yo'q</h3>
+    <p class="text-muted mb-4">Premium brend mahsulotlarini kashf eting va birinchi buyurtmangizni bering.</p>
+    <a href="{% url 'products:list' %}" class="btn btn-dark btn-lg px-5">
+      Xaridni boshlash
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

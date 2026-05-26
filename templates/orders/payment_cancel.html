@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}To'lov bekor qilindi — LuxStore{% endblock %}
+
+{% block extra_css %}
+<style>
+  .cancel-icon {
+    width: 90px; height: 90px;
+    background: #fee2e2;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2.5rem;
+    color: #dc2626;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="text-center" style="max-width:480px;margin:0 auto">
+
+    <div class="cancel-icon">
+      <i class="bi bi-x-lg"></i>
+    </div>
+
+    <h1 class="fw-bold mb-2">To'lov bekor qilindi</h1>
+    <p class="text-muted mb-4 fs-5">
+      To'lov amalga oshmadi yoki siz tomonidan bekor qilindi. Buyurtmangiz saqlanib qoldi.
+    </p>
+
+    <div class="card border-0 bg-light p-4 mb-5 text-start">
+      <h6 class="fw-bold mb-3">Nima bo'ldi?</h6>
+      <div class="d-flex align-items-start gap-2 mb-2">
+        <i class="bi bi-dot fs-4 text-danger" style="margin-top:-6px"></i>
+        <span class="small text-muted">Karta ma'lumotlari noto'g'ri bo'lishi mumkin</span>
+      </div>
+      <div class="d-flex align-items-start gap-2 mb-2">
+        <i class="bi bi-dot fs-4 text-danger" style="margin-top:-6px"></i>
+        <span class="small text-muted">Kartada mablag' yetarli bo'lmagan</span>
+      </div>
+      <div class="d-flex align-items-start gap-2">
+        <i class="bi bi-dot fs-4 text-danger" style="margin-top:-6px"></i>
+        <span class="small text-muted">Siz to'lovni o'zingiz bekor qildingiz</span>
+      </div>
+    </div>
+
+    <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+      <a href="{% url 'orders:history' %}" class="btn btn-dark btn-lg px-4">
+        <i class="bi bi-arrow-repeat me-2"></i>Qayta to'lash
+      </a>
+      <a href="{% url 'core:home' %}" class="btn btn-outline-dark btn-lg px-4">
+        <i class="bi bi-house me-2"></i>Bosh sahifaga
+      </a>
+    </div>
+
+    <p class="text-muted small mt-4">
+      Muammo davom etsa, bizga yozing:
+      <a href="mailto:support@luxstore.com" class="text-dark">support@luxstore.com</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

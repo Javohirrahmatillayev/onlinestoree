@@ -1,0 +1,273 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Yetkazib berish — LuxStore{% endblock %}
+
+{% block extra_css %}
+<style>
+  body { background: var(--color-bg-soft); }
+  .checkout-wrap { background: var(--color-white); }
+  .checkout-main { padding: 2.5rem; }
+  .checkout-sidebar {
+    background: var(--color-bg-soft);
+    border-left: 1px solid var(--color-border);
+    padding: 2.5rem 2rem;
+    min-height: 100vh;
+  }
+  .section-title {
+    font-size: .7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--color-text-muted);
+    margin-bottom: 1.25rem;
+  }
+  .form-control, .form-select {
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+  .summary-thumb {
+    width: 56px; height: 70px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+  }
+  .thumb-placeholder {
+    width: 56px; height: 70px;
+    background: var(--color-bg-muted);
+    border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .divider-line { border-color: var(--color-border); }
+  @media (max-width: 991px) {
+    .checkout-sidebar { border-left: none; border-top: 1px solid var(--color-border); min-height: auto; }
+    .checkout-main { padding: 1.75rem; }
+    .checkout-sidebar { padding: 1.75rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="checkout-wrap">
+    <div class="row g-0 justify-content-center">
+
+      <!-- LEFT: Form -->
+      <div class="col-lg-7">
+        <div class="checkout-main" style="max-width:580px;margin:0 auto">
+
+          <!-- Logo -->
+          <a href="{% url 'core:home' %}" class="d-block fw-bold fs-5 mb-4"
+             style="letter-spacing:-.03em;text-decoration:none;color:#111">LuxStore</a>
+
+          <!-- Step bar -->
+          <div class="step-bar mb-4">
+            <div class="step-item done">
+              <div class="step-num"><i class="bi bi-check" style="font-size:.75rem"></i></div>
+              <span>Savat</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-item active">
+              <div class="step-num">2</div>
+              <span>Yetkazib berish</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <span>To'lov</span>
+            </div>
+          </div>
+
+          <form method="post" action="{% url 'orders:create' %}" id="checkout-form">
+            {% csrf_token %}
+
+            <!-- Contact -->
+            <div class="mb-4">
+              <p class="section-title">Aloqa ma'lumotlari</p>
+              <div class="row g-2">
+                <div class="col-12">
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <label class="form-label mb-0">Ism va familiya</label>
+                  </div>
+                  {{ form.full_name }}
+                  {% if form.full_name.errors %}
+                  <div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Email</label>
+                  {{ form.email }}
+                  {% if form.email.errors %}
+                  <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Telefon</label>
+                  {{ form.phone }}
+                </div>
+              </div>
+            </div>
+
+            <hr class="divider-line my-4">
+
+            <!-- Shipping address -->
+            <div class="mb-4">
+              <p class="section-title">Yetkazib berish manzili</p>
+              <div class="row g-2">
+                <div class="col-12">
+                  <label class="form-label">Manzil (ko'cha, uy)</label>
+                  {{ form.address }}
+                  {% if form.address.errors %}
+                  <div class="text-danger small mt-1">{{ form.address.errors.0 }}</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-5">
+                  <label class="form-label">Shahar</label>
+                  {{ form.city }}
+                </div>
+                <div class="col-md-3">
+                  <label class="form-label">Pochta indeksi</label>
+                  {{ form.postal_code }}
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label">Mamlakat</label>
+                  {{ form.country }}
+                </div>
+              </div>
+            </div>
+
+            <hr class="divider-line my-4">
+
+            <!-- Shipping method -->
+            <div class="mb-4">
+              <p class="section-title">Yetkazib berish usuli</p>
+              <div class="d-flex flex-column gap-2">
+                <label class="d-flex align-items-center justify-content-between p-3 rounded border cursor-pointer"
+                       style="cursor:pointer;border-color:var(--color-black) !important">
+                  <div class="d-flex align-items-center gap-3">
+                    <input type="radio" name="shipping_method" value="standard" checked class="form-check-input m-0">
+                    <div>
+                      <p class="fw-semibold mb-0 small">Standart yetkazish</p>
+                      <p class="text-muted mb-0" style="font-size:.75rem">3–5 ish kuni</p>
+                    </div>
+                  </div>
+                  <span class="fw-semibold text-success small">Bepul</span>
+                </label>
+                <label class="d-flex align-items-center justify-content-between p-3 rounded border"
+                       style="cursor:pointer">
+                  <div class="d-flex align-items-center gap-3">
+                    <input type="radio" name="shipping_method" value="express" class="form-check-input m-0">
+                    <div>
+                      <p class="fw-semibold mb-0 small">Express yetkazish</p>
+                      <p class="text-muted mb-0" style="font-size:.75rem">1–2 ish kuni</p>
+                    </div>
+                  </div>
+                  <span class="fw-semibold small">$15</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Notes -->
+            <div class="mb-5">
+              <label class="form-label">Izoh <span class="text-muted fw-normal">(ixtiyoriy)</span></label>
+              {{ form.notes }}
+            </div>
+
+            <!-- CTA -->
+            <button type="submit" class="btn btn-dark btn-lg w-100">
+              To'lovga o'tish →
+            </button>
+
+            <a href="{% url 'cart:detail' %}" class="d-flex align-items-center gap-1 text-muted small mt-3 text-decoration-none justify-content-center">
+              <i class="bi bi-chevron-left" style="font-size:.75rem"></i> Savatga qaytish
+            </a>
+          </form>
+
+        </div>
+      </div>
+
+      <!-- RIGHT: Order summary -->
+      <div class="col-lg-5">
+        <div class="checkout-sidebar sticky-top" style="top:0">
+
+          <p class="section-title">Buyurtma xulosasi</p>
+
+          <!-- Items -->
+          <div class="mb-4">
+            {% for item in cart %}
+            <div class="d-flex gap-3 mb-3 {% if not forloop.last %}pb-3 border-bottom{% endif %}" style="border-color:var(--color-border)">
+              <div class="position-relative flex-shrink-0">
+                {% if item.product.images.first %}
+                <img src="{{ item.product.images.first.image.url }}"
+                     alt="{{ item.product.name }}" class="summary-thumb">
+                {% else %}
+                <div class="thumb-placeholder"><i class="bi bi-image text-muted small"></i></div>
+                {% endif %}
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill"
+                      style="background:var(--color-text-muted);font-size:.65rem">
+                  {{ item.quantity }}
+                </span>
+              </div>
+              <div class="flex-grow-1">
+                {% if item.product.brand %}
+                <p class="mb-0" style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--color-text-muted)">
+                  {{ item.product.brand.name }}
+                </p>
+                {% endif %}
+                <p class="fw-semibold mb-0 small">{{ item.product.name }}</p>
+                <p class="text-muted mb-0" style="font-size:.8rem">${{ item.price }} / dona</p>
+              </div>
+              <div class="text-end flex-shrink-0">
+                <p class="fw-bold mb-0 small">${{ item.total_price }}</p>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Promo -->
+          <div class="mb-4">
+            <div class="input-group input-group-sm">
+              <input type="text" class="form-control" placeholder="Promo kod"
+                     style="border-radius:var(--radius-sm) 0 0 var(--radius-sm) !important">
+              <button class="btn btn-outline-dark" style="border-radius:0 var(--radius-sm) var(--radius-sm) 0 !important;font-size:.8rem">
+                Qo'llash
+              </button>
+            </div>
+          </div>
+
+          <hr style="border-color:var(--color-border)">
+
+          <!-- Totals -->
+          <div class="d-flex justify-content-between mb-2">
+            <span style="font-size:.875rem;color:var(--color-text-muted)">Mahsulotlar</span>
+            <span style="font-size:.875rem">${{ cart.get_total_price }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-3">
+            <span style="font-size:.875rem;color:var(--color-text-muted)">Yetkazib berish</span>
+            <span style="font-size:.875rem;color:var(--color-success);font-weight:600">Bepul</span>
+          </div>
+          <hr style="border-color:var(--color-border)">
+          <div class="d-flex justify-content-between">
+            <span class="fw-bold">Jami</span>
+            <span class="fw-bold fs-5">${{ cart.get_total_price }}</span>
+          </div>
+
+          <!-- Trust -->
+          <div class="mt-4 d-flex flex-column gap-2">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-shield-check text-muted" style="font-size:.9rem"></i>
+              <span style="font-size:.78rem;color:var(--color-text-muted)">SSL orqali xavfsiz to'lov</span>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-arrow-return-left text-muted" style="font-size:.9rem"></i>
+              <span style="font-size:.78rem;color:var(--color-text-muted)">30 kunlik bepul qaytarish</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}
